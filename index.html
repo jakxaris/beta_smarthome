@@ -1,1091 +1,262 @@
 <!DOCTYPE html>
-<html lang="el">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Διπλωματική Εργασία – Smart Home</title>
-
-  <!-- Γραμματοσειρές Google (Inter, EB Garamond, Instrument Serif) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com" rel="stylesheet"
-    rel="stylesheet">
-
-  <style>
-    /* --------- Design tokens (βασικές μεταβλητές) --------- */
-    :root {
-      --color-bg: #f7f6f2;
-      --color-surface: #ffffff;
-      --color-surface-alt: #f0ede7;
-      --color-text: #22211c;
-      --color-text-muted: #696862;
-      --color-primary: #01696f;
-      --color-primary-soft: #e0ecec;
-      --color-border: rgba(0,0,0,0.08);
-
-      --radius-sm: 0.35rem;
-      --radius-md: 0.75rem;
-      --radius-xl: 1.25rem;
-
-      --space-1: 0.25rem;
-      --space-2: 0.5rem;
-      --space-3: 0.75rem;
-      --space-4: 1rem;
-      --space-6: 1.5rem;
-      --space-8: 2rem;
-      --space-10: 2.5rem;
-      --space-16: 4rem;
-
-      --text-sm: 0.9rem;
-      --text-base: 1rem;
-      --text-lg: 1.1rem;
-      --text-xl: 1.4rem;
-      --text-2xl: 2rem;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --color-bg: #171614;
-        --color-surface: #1f1e1c;
-        --color-surface-alt: #252421;
-        --color-text: #e4e3df;
-        --color-text-muted: #9b9a94;
-        --color-primary: #4f98a3;
-        --color-primary-soft: #263336;
-        --color-border: rgba(255,255,255,0.10);
-      }
-    }
-
-    [data-theme="light"] {
-      --color-bg: #f7f6f2;
-      --color-surface: #ffffff;
-      --color-surface-alt: #f0ede7;
-      --color-text: #22211c;
-      --color-text-muted: #696862;
-      --color-primary: #01696f;
-      --color-primary-soft: #e0ecec;
-      --color-border: rgba(0,0,0,0.08);
-    }
-
-    [data-theme="dark"] {
-      --color-bg: #171614;
-      --color-surface: #1f1e1c;
-      --color-surface-alt: #252421;
-      --color-text: #e4e3df;
-      --color-text-muted: #9b9a94;
-      --color-primary: #4f98a3;
-      --color-primary-soft: #263336;
-      --color-border: rgba(255,255,255,0.10);
-    }
-
-    * , *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      text-size-adjust: none;
-    }
-
-    body {
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-      background-color: var(--color-bg);
-      color: var(--color-text);
-      line-height: 1.6;
-      min-height: 100vh;
-    }
-
-    img {
-      max-width: 100%;
-      display: block;
-      height: auto;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    .container {
-      max-width: 1100px;
-      margin-inline: auto;
-      padding-inline: var(--space-4);
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      background: color-mix(in srgb, var(--color-bg) 80%, rgba(255,255,255,0.4));
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-block: var(--space-3);
-      gap: var(--space-4);
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-size: var(--text-sm);
-    }
-
-    .logo-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--color-primary) 0%, #00a1a9 60%, #3ad6c2 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-    }
-
-    .logo-mark svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      font-size: var(--text-sm);
-    }
-
-    nav a {
-      padding: 0.4rem 0.6rem;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-      white-space: nowrap;
-    }
-
-    nav a:hover {
-      background: var(--color-primary-soft);
-      border-color: var(--color-border);
-    }
-
-    .theme-toggle {
-      border-radius: 999px;
-      border: 1px solid var(--color-border);
-      padding: 0.3rem 0.55rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-      cursor: pointer;
-      background: var(--color-surface-alt);
-    }
-
-    .theme-toggle svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    main {
-      padding-block: var(--space-8);
-    }
-
-    section {
-      padding-block: var(--space-8);
-      scroll-margin-top: 80px;
-    }
-
-    .section-heading {
-      margin-bottom: var(--space-4);
-    }
-
-    .section-kicker {
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      font-size: 0.78rem;
-      color: var(--color-text-muted);
-      margin-bottom: var(--space-1);
-    }
-
-    .section-title {
-      font-family: "EB Garamond", "Georgia", serif;
-      font-size: var(--text-2xl);
-      line-height: 1.15;
-      margin-bottom: var(--space-2);
-    }
-
-    .section-intro {
-      max-width: 60ch;
-      color: var(--color-text-muted);
-      font-size: var(--text-base);
-    }
-
-    /* Hero */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding-block: clamp(3rem, 6vw, 4.5rem);
-      background:
-        radial-gradient(circle at 0% 0%, rgba(255,255,255,0.85) 0, rgba(255,255,255,0) 50%),
-        radial-gradient(circle at 100% 0%, rgba(255,255,255,0.7) 0, rgba(255,255,255,0) 55%),
-        linear-gradient(135deg, #ecf8f3 0%, #d6efe4 45%, #184233 100%);
-    }
-
-    .hero-grid {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
-      gap: var(--space-8);
-      align-items: center;
-    }
-
-    .hero-eyebrow {
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      font-size: 0.78rem;
-      color: var(--color-text-muted);
-      margin-bottom: var(--space-2);
-    }
-
-    .hero-title {
-      font-family: "Instrument Serif", "Georgia", serif;
-      font-size: clamp(2.2rem, 3vw, 2.8rem);
-      line-height: 1.08;
-      margin-bottom: var(--space-3);
-    }
-
-    .hero-subtitle {
-      font-size: var(--text-base);
-      color: var(--color-text-muted);
-      max-width: 48ch;
-      margin-bottom: var(--space-4);
-    }
-
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-      margin-bottom: var(--space-4);
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-    }
-
-    .pill {
-      border-radius: 999px;
-      border: 1px solid var(--color-border);
-      padding: 0.25rem 0.7rem;
-      background: var(--color-surface-alt);
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-    }
-
-    .btn-primary {
-      background: var(--color-primary);
-      color: white;
-      padding: 0.55rem 1.25rem;
-      border-radius: 999px;
-      border: none;
-      font-size: var(--text-sm);
-      font-weight: 500;
-      cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.18);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .btn-primary span {
-      font-size: 1.1rem;
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--color-text);
-      padding: 0.55rem 1.1rem;
-      border-radius: 999px;
-      border: 1px solid var(--color-border);
-      font-size: var(--text-sm);
-      cursor: pointer;
-    }
-
-    .hero-card {
-      border-radius: var(--radius-xl);
-      background: radial-gradient(circle at top left, var(--color-primary-soft), var(--color-surface) 45%);
-      padding: var(--space-6);
-      border: 1px solid var(--color-border);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.16);
-    }
-
-    .hero-card-title {
-      font-size: var(--text-lg);
-      font-weight: 600;
-      margin-bottom: var(--space-2);
-    }
-
-    .hero-card-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
-      gap: var(--space-3);
-      font-size: var(--text-sm);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--color-text-muted);
-    }
-
-    .badge-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #12b981;
-    }
-
-    /* Δύο-στήλες για κείμενο + λίστες */
-    .two-column {
-      display: grid;
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 2fr);
-      gap: var(--space-6);
-      align-items: flex-start;
-    }
-
-    .card {
-      background: var(--color-surface);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
-      padding: var(--space-4);
-    }
-
-    h3 {
-      font-size: var(--text-xl);
-      margin-bottom: var(--space-2);
-      font-weight: 600;
-    }
-
-    p {
-      font-size: var(--text-base);
-      margin-bottom: var(--space-2);
-    }
-
-    ul {
-      list-style: none;
-      margin-top: var(--space-1);
-      font-size: var(--text-base);
-    }
-
-    ul li {
-      padding-left: 1.4rem;
-      position: relative;
-      margin-bottom: 0.35rem;
-    }
-
-    ul li::before {
-      content: "•";
-      position: absolute;
-      left: 0.15rem;
-      color: var(--color-primary);
-      font-weight: 700;
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
-      margin-top: var(--space-2);
-    }
-
-    .tag {
-      border-radius: 999px;
-      border: 1px solid var(--color-border);
-      padding: 0.15rem 0.6rem;
-      font-size: 0.76rem;
-      color: var(--color-text-muted);
-      background: var(--color-surface-alt);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0,1fr));
-      gap: var(--space-4);
-    }
-
-    .kpi {
-      padding: var(--space-3);
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-    }
-
-    .kpi-label {
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-    }
-
-    .kpi-value {
-      font-size: 1.6rem;
-      font-weight: 600;
-      margin-top: 0.25rem;
-    }
-
-    .muted {
-      color: var(--color-text-muted);
-      font-size: var(--text-sm);
-    }
-
-    .note-box {
-      border-radius: var(--radius-md);
-      border: 1px dashed var(--color-border);
-      padding: var(--space-3);
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-      background: var(--color-surface-alt);
-      margin-top: var(--space-3);
-    }
-
-    .contact-section {
-      text-align: left;
-    }
-
-    .contact-section dt {
-      font-weight: 600;
-      margin-top: var(--space-2);
-    }
-
-    .contact-section dd {
-      margin-left: 0;
-      font-size: var(--text-base);
-    }
-
-    footer {
-      border-top: 1px solid var(--color-border);
-      padding-block: var(--space-4);
-      font-size: var(--text-sm);
-      color: var(--color-text-muted);
-    }
-
-    /* Responsiveness */
-    @media (max-width: 900px) {
-      .hero-grid,
-      .two-column,
-      .grid-3 {
-        grid-template-columns: minmax(0,1fr);
-      }
-      nav {
-        display: none;
-      }
-      .hero {
-        padding-top: var(--space-6);
-      }
-      section {
-        padding-block: var(--space-6);
-      }
-    }
-
-    /* Περίληψη διπλωματικής: κείμενο αριστερά + εικόνα δεξιά */
-    .summary-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
-      gap: var(--space-8);
-      align-items: center;
-      padding: clamp(1.5rem, 3vw, 2.25rem);
-      margin-bottom: var(--space-8);
-      border-radius: var(--radius-xl);
-      background:
-        radial-gradient(circle at 0% 0%, rgba(255,255,255,0.9) 0, rgba(255,255,255,0) 55%),
-        radial-gradient(circle at 100% 0%, rgba(255,255,255,0.8) 0, rgba(255,255,255,0) 55%),
-        linear-gradient(135deg, #ecf8f3 0%, #e3f2ff 45%, #d6efe4 100%);
-    }
-
-    /* Αρχιτεκτονική: κείμενο αριστερά + εικόνα δεξιά */
-    .architecture-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
-      gap: var(--space-8);
-      align-items: center;
-      padding: clamp(1.5rem, 3vw, 2.25rem);
-      margin-bottom: var(--space-8);
-      border-radius: var(--radius-xl);
-      background:
-        radial-gradient(circle at 0% 0%, rgba(255,255,255,0.9) 0, rgba(255,255,255,0) 55%),
-        radial-gradient(circle at 100% 0%, rgba(255,255,255,0.85) 0, rgba(255,255,255,0) 55%),
-        linear-gradient(135deg, #e5f4ff 0%, #e1f3ec 40%, #dfe9ff 100%);
-    }
-
-    /* Τεχνολογίες: κείμενο αριστερά + εικόνα δεξιά */
-    .technologies-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
-      gap: var(--space-8);
-      align-items: center;
-      padding: clamp(1.5rem, 3vw, 2.25rem);
-      margin-bottom: var(--space-8);
-      border-radius: var(--radius-xl);
-      background:
-        radial-gradient(circle at 0% 0%, rgba(255,255,255,0.9) 0, rgba(255,255,255,0) 55%),
-        radial-gradient(circle at 100% 0%, rgba(255,255,255,0.8) 0, rgba(255,255,255,0) 55%),
-        linear-gradient(135deg, #e3f2ff 0%, #eaf8f1 40%, #e0e9ff 100%);
-    }
-
-    /* Σενάρια: κείμενο αριστερά + εικόνα δεξιά */
-    .scenarios-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
-      gap: var(--space-8);
-      align-items: center;
-      padding: clamp(1.5rem, 3vw, 2.25rem);
-      margin-bottom: var(--space-8);
-      border-radius: var(--radius-xl);
-      background:
-        radial-gradient(circle at 0% 0%, rgba(255,255,255,0.9) 0, rgba(255,255,255,0) 55%),
-        radial-gradient(circle at 100% 0%, rgba(255,255,255,0.8) 0, rgba(255,255,255,0) 55%),
-        linear-gradient(135deg, #e8f7ff 0%, #e9f7ef 40%, #f3ecff 100%);
-    }
-
-    /* Κοινά στυλ για εικόνες summary/architecture/technologies/scenarios */
-    .summary-visual img,
-    .architecture-visual img,
-    .technologies-visual img,
-    .scenarios-visual img {
-      filter: drop-shadow(0 16px 30px rgba(0,0,0,0.18));
-    }
-
-    /* Responsive για summary / architecture / technologies / scenarios */
-    @media (max-width: 900px) {
-      .summary-layout,
-      .architecture-layout,
-      .technologies-layout,
-      .scenarios-layout {
-        grid-template-columns: minmax(0, 1fr);
-        text-align: left;
-      }
-      .summary-visual,
-      .architecture-visual,
-      .technologies-visual,
-      .scenarios-visual {
-        order: -1;
-      }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="container header-inner">
-      <div class="logo">
-        <div class="logo-mark" aria-hidden="true">
-          <!-- Απλό inline SVG με "σπίτι" & κύμα Wi-Fi -->
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 11.5 12 4l8 7.5"></path>
-            <path d="M7.5 11.5V20h9v-8.5"></path>
-            <path d="M9.5 16.2a3 3 0 0 1 5 0"></path>
-            <path d="M11 18.5h2"></path>
-          </svg>
-        </div>
-        <span>Smart Home Thesis</span>
-      </div>
-
-      <nav aria-label="Κύρια πλοήγηση">
-        <a href="#home">Αρχική</a>
-        <a href="#about">Περί έργου</a>
-        <a href="#architecture">Αρχιτεκτονική</a>
-        <a href="#technologies">Τεχνολογίες</a>
-        <a href="#scenarios">Σενάρια χρήσης</a>
-        <a href="#results">Αποτελέσματα</a>
-        <a href="#contact">Επικοινωνία</a>
-      </nav>
-
-      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Αλλαγή θέματος">
-        <span>Θέμα</span>
-      </button>
-    </div>
-  </header>
-
-  <main>
-    <!-- Hero -->
-    <section id="home" class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="hero-eyebrow">Διπλωματική εργασία</div>
-          <h1 class="hero-title">Σχεδίαση και υλοποίηση ενός ολοκληρωμένου οικιακού αυτοματισμού απομακρυσμένης εποπτείας με έμφαση σε ευφυείς και ΙοΤ τεχνολογίες.</h1>
-          <p class="hero-subtitle">
-            Μελέτη, σχεδίαση και υλοποίηση ενός συστήματος έξυπνου σπιτιού που συνδυάζει αισθητήρες, ενεργοποιητές
-            και πλατφόρμα κεντρικής διαχείρισης για άνεση, ασφάλεια και εξοικονόμηση ενέργειας.
-          </p>
-
-          <div class="hero-meta">
-            <span class="pill">Τμήμα: ΠΑΝΕΠΙΣΤΗΜΙΟ ΠΕΛΟΠΟΝΝΗΣΟΥ ΠΟΛΥΤΕΧΝΙΚΗ ΣΧΟΛΗ ΗΜΜΥ</span>
-            <span class="pill">Επιβλέπων: Χαδέλλης Λουκάς &amp; Τοπάλης Ευάγγελος</span>
-            <span class="pill">Φοιτητής: Τριανταφύλλης Χαράλαμπος</span>
-          </div>
-
-          <div class="hero-actions">
-            <a href="#architecture" class="btn-primary">
-              <span>↓</span>
-              Δες την αρχιτεκτονική
-            </a>
-            <a href="#about" class="btn-secondary">
-              Περίληψη έργου
-            </a>
-          </div>
-        </div>
-
-        <aside class="hero-card" aria-label="Σύνοψη βασικών αξόνων">
-          <div class="badge">
-            <span class="badge-dot"></span>
-            Βασικοί άξονες συστήματος
-          </div>
-          <h2 class="hero-card-title">Τι κάνει “έξυπνο” ένα σπίτι;</h2>
-          <div class="hero-card-grid">
-            <div>
-              <h3 style="font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 0.35rem;">Αυτοματισμός</h3>
-              <p class="muted">
-                Κανόνες &amp; σενάρια που εκτελούνται αυτόματα με βάση χρόνο, συνθήκες ή παρουσία.
-              </p>
-            </div>
-            <div>
-              <h3 style="font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 0.35rem;">Τηλεχειρισμός</h3>
-              <p class="muted">
-                Πρόσβαση από κινητό / web για απομακρυσμένο έλεγχο &amp; παρακολούθηση.
-              </p>
-            </div>
-            <div>
-              <h3 style="font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 0.35rem;">Ευφυΐα</h3>
-              <p class="muted">
-                Ανάλυση δεδομένων και προσαρμογή συμπεριφοράς (π.χ. μάθηση προτιμήσεων).
-              </p>
-            </div>
-            <div>
-              <h3 style="font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 0.35rem;">Ενσωμάτωση</h3>
-              <p class="muted">
-                Ομογενοποίηση ετερογενών συσκευών σε μια ενιαία πλατφόρμα.
-              </p>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Περίληψη / Πλαίσιο & στόχοι -->
-    <section id="about">
-      <div class="container">
-
-        <div class="summary-layout">
-          <div class="section-heading">
-            <div class="section-kicker">Πλαίσιο &amp; στόχοι</div>
-            <h2 class="section-title">Περίληψη της διπλωματικής εργασίας</h2>
-            <p class="section-intro">
+<html data-theme="dark" lang="el"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Διπλωματική εργασία για τον οικιακό αυτοματισμό, IoT και την απομακρυσμένη εποπτεία." name="description"/><title>Smart Home / Διπλωματική εργασία</title><link href="assets/favicon1.png" rel="icon"/><link href="style.css" rel="stylesheet"/><script defer="" src="script.js"></script><noscript><style>.door-journey{height:100vh}.full-doors,.door-prompt,.door-skip{display:none}.inside-content{opacity:1;transform:none}.inside-image{transform:none}.site-header{position:absolute} .filter-group,.flow{display:none}</style></noscript></head><body><a class="skip-link" href="#about">Μετάβαση στο περιεχόμενο</a><header class="site-header"><div class="container header-inner"><a class="brand" href="#home"><span class="brand-icon" data-icon="house"></span><span>SMART HOME<small>THESIS / IoT</small></span></a><nav aria-label="Κύρια πλοήγηση" id="nav"><a href="#about">Έργο</a><a href="#architecture">Αρχιτεκτονική</a><a href="#technologies">Τεχνολογίες</a><a href="#scenarios">Σενάρια</a><a href="#results">Αποτελέσματα</a><a href="#contact">Επικοινωνία</a></nav><div class="header-actions"><button aria-label="Αλλαγή θέματος" class="icon-button" id="theme" type="button"><span data-icon="sun"></span><span class="theme-label" aria-hidden="true">Φωτεινό</span></button><button aria-controls="nav" aria-expanded="false" aria-label="Μενού" class="icon-button menu-toggle" id="menu" type="button"><span data-icon="menu"></span></button></div></div><div class="progress" id="progress"></div></header><main id="main"><section aria-label="Εισαγωγή" class="door-journey" id="home"><div class="door-stage"><div class="inside-scene"><img alt="Σύγχρονη κατοικία με ψηφιακή εποπτεία" class="inside-image" fetchpriority="high" src="assets/home_image_2.webp"/><div class="inside-shade"></div><div class="container inside-content"><div class="hero-overline"><span class="status-dot"></span> ΔΙΠΛΩΜΑΤΙΚΗ ΕΡΓΑΣΙΑ / ΗΜΜΥ</div><h1>Step <em>inside.</em><span>Smart Home</span></h1><p class="inside-subtitle">Σχεδίαση και υλοποίηση ενός ολοκληρωμένου οικιακού αυτοματισμού απομακρυσμένης εποπτείας με έμφαση σε ευφυείς και ΙοΤ τεχνολογίες.</p><div class="inside-credit"><small>ΠΑΝΕΠΙΣΤΗΜΙΟ ΠΕΛΟΠΟΝΝΗΣΟΥ · ΠΟΛΥΤΕΧΝΙΚΗ ΣΧΟΛΗ · ΗΜΜΥ</small><strong>Τριανταφύλλης Χαράλαμπος</strong><span>Επιβλέποντες: Χαδέλλης Λουκάς &amp; Τοπάλης Ευάγγελος</span></div><a class="primary-button inside-link" href="#about">Περίληψη της εργασίας <span>↓</span></a></div></div><div aria-hidden="true" class="full-doors"><div class="full-door door-left"><div class="door-inset"></div><div class="door-handle"></div></div><div class="full-door door-right"><div class="door-inset"></div><div class="door-handle"></div></div></div><div aria-hidden="true" class="door-prompt"><span class="door-emblem" data-icon="house"></span><div class="door-eyebrow">SMART HOME / ΔΙΠΛΩΜΑΤΙΚΗ ΕΡΓΑΣΙΑ</div><div class="door-title">Step inside.</div><div class="door-instruction">Κάντε κύλιση για να ανοίξετε τις πόρτες</div><div class="door-meter"><i></i></div><span class="door-arrow">↓</span></div><a class="door-skip" href="#about">Μετάβαση στην εργασία ↓</a></div></section><section class="section" data-chapter="01" id="about">
+<div class="container">
+<div class="summary-layout">
+<div class="section-heading">
+<div class="section-kicker">01 / Πλαίσιο &amp; στόχοι</div>
+<h2 class="section-title">Περίληψη της διπλωματικής εργασίας</h2>
+<p class="section-intro">
               Η παρούσα διπλωματική εργασία επικεντρώνεται στη σχεδίαση και ανάπτυξη ενός ολοκληρωμένου
               συστήματος οικιακού αυτοματισμού και απομακρυσμένης εποπτείας, βασισμένου στις πλατφόρμες
-              Arduino, ESP32 και Raspberry Pi. Το σύστημα αξιοποιεί ασύρματα πρωτόκολλα όπως Wi‑Fi (IEEE 802.11)
-              και LoRaWAN, το πρωτόκολλο ανταλλαγής μηνυμάτων MQTT με μορφή δεδομένων JSON, καθώς και
+              Arduino, ESP32 και Raspberry Pi. Το σύστημα αξιοποιεί Wi‑Fi (IEEE 802.11) και απευθείας ασύρματη επικοινωνία LoRa,
+              το πρωτόκολλο ανταλλαγής μηνυμάτων MQTT με μορφή δεδομένων JSON, καθώς και
               το Home Assistant σε συνδυασμό με τον broker Mosquitto, τη βάση χρονοσειρών InfluxDB και το
-              εργαλείο οπτικοποίησης Grafana, για την υλοποίηση ευφυών σεναρίων αυτοματισμού και την
-              ανάλυση ιστορικών δεδομένων.
+              εργαλείο οπτικοποίησης Grafana.
             </p>
-          </div>
-
-          <div class="summary-visual" aria-hidden="true">
-            <img src="newgreenhome.JPEG"
-                 alt="Εικονογράφηση έξυπνου σπιτιού με cloud και αισθητήρες">
-          </div>
-        </div>
-
-        <div class="two-column">
-          <div>
-            <h3>Ερευνητικά ερωτήματα</h3>
-            <p>Το έργο επικεντρώνεται στην απάντηση των παρακάτω ερωτημάτων:</p>
-            <ul>
-              <li>Πώς μπορεί να σχεδιαστεί μια modular αρχιτεκτονική έξυπνου σπιτιού, βασισμένη σε Arduino, ESP32 και Raspberry Pi, που να είναι επεκτάσιμη και ασφαλής;</li>
-              <li>Πώς συνδυάζονται τα ασύρματα πρωτόκολλα Wi‑Fi και LoRaWAN με MQTT για αξιόπιστη ανταλλαγή δεδομένων αισθητήρων και ενεργοποιητών;</li>
-              <li>Σε ποιο βαθμό η εφαρμογή ευφυών σεναρίων αυτοματισμού βελτιώνει την ενεργειακή αποδοτικότητα και την άνεση του χρήστη;</li>
-              <li>Πώς μπορούν εργαλεία όπως Home Assistant, InfluxDB και Grafana να προσφέρουν χρηστική εποπτεία και ανάλυση των δεδομένων σε πραγματικό χρόνο;</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3>Στόχοι συστήματος</h3>
-            <p>Η υλοποίηση επιδιώκει:</p>
-            <ul>
-              <li>Υλοποίηση ολοκληρωμένου smart home με εσωτερικά και εξωτερικά σενάρια (κατοικία και κήπος), βασισμένου σε Arduino, ESP32 και Raspberry Pi.</li>
-              <li>Ενσωμάτωση αισθητήρων και ενεργοποιητών μέσω Wi‑Fi και LoRaWAN, με κεντρική δρομολόγηση μέσω MQTT broker (Mosquitto).</li>
-              <li>Ανάπτυξη αυτοματισμών στο Home Assistant για φωτισμό, κλίμα, ασφάλεια και διαχείριση νερού.</li>
-              <li>Καταγραφή μετρήσεων σε InfluxDB και οπτικοποίηση σε Grafana και dashboards του Home Assistant, για ανάλυση ιστορικών δεδομένων και αξιολόγηση της υλοποίησης.</li>
-            </ul>
-
-            <div class="note-box">
-              <strong>Σημείωση:</strong> στην πλήρη εργασία τα παραπάνω τεκμηριώνονται με
+</div>
+<div class="summary-visual 3d-float">
+<img alt="Εικονογράφηση έξυπνου σπιτιού με cloud και αισθητήρες" decoding="async" loading="lazy" src="assets/newgreenhome.png">
+</img><p class="visual-context">Εννοιολογική απεικόνιση smart home — οι υπηρεσίες cloud και τα φωτοβολταϊκά της εικόνας δεν αποτελούν υλοποιημένες λειτουργίες του πρωτοτύπου.</p></div>
+</div>
+<div class="two-column">
+<div class="detail-card">
+<h3>Ερευνητικά ερωτήματα</h3>
+<p>Το έργο επικεντρώνεται στην απάντηση των παρακάτω ερωτημάτων:</p>
+<ul>
+<li><strong>Πώς μπορεί να σχεδιαστεί μια modular αρχιτεκτονική έξυπνου σπιτιού</strong>, βασισμένη σε Arduino, ESP32 και Raspberry Pi, που να είναι επεκτάσιμη και ασφαλής;</li>
+<li><strong>Πώς συνδυάζονται το Wi‑Fi και το MQTT</strong> με μια ανεξάρτητη ζεύξη LoRa για την ανταλλαγή δεδομένων και τον έλεγχο συσκευών;</li>
+<li><strong>Πώς μπορούν τα ευφυή σενάρια αυτοματισμού</strong> να υποστηρίξουν την άνεση, την ασφάλεια και την αποδοτική διαχείριση των πόρων;</li>
+<li><strong>Πώς μπορούν εργαλεία</strong> όπως Home Assistant, InfluxDB και Grafana να προσφέρουν χρηστική εποπτεία και ανάλυση των δεδομένων σε πραγματικό χρόνο;</li>
+</ul>
+</div>
+<div class="detail-card">
+<h3>Στόχοι συστήματος</h3>
+<p>Η υλοποίηση επιδιώκει:</p>
+<ul>
+<li><strong>Υλοποίηση ολοκληρωμένου smart home</strong> με εσωτερικά και εξωτερικά σενάρια (κατοικία και κήπος), βασισμένου σε Arduino, ESP32 και Raspberry Pi.</li>
+<li><strong>Ενσωμάτωση αισθητήρων</strong> και ενεργοποιητών, με Wi‑Fi/MQTT για την κεντρική εποπτεία και απευθείας LoRa για το σενάριο βροχής.</li>
+<li><strong>Συνδυασμός τοπικών αυτοματισμών και Home Assistant</strong> για τον έλεγχο και την εποπτεία επιλεγμένων λειτουργιών φωτισμού, κλιματισμού, ασφάλειας και νερού.</li>
+<li><strong>Καταγραφή μετρήσεων σε InfluxDB</strong> και οπτικοποίηση σε Grafana και dashboards του Home Assistant.</li>
+</ul>
+<div class="note-box">
+<strong>Σημείωση:</strong> στην πλήρη εργασία τα παραπάνω τεκμηριώνονται με
               διαγράμματα αρχιτεκτονικής, φωτογραφίες μακέτας και αποσπάσματα κώδικα.
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Αρχιτεκτονική -->
-    <section id="architecture">
-      <div class="container">
-
-        <!-- Άνω block: κείμενο αρχιτεκτονικής + εικόνα δεξιά -->
-        <div class="architecture-layout">
-          <div class="section-heading">
-            <div class="section-kicker">Σχεδιασμός συστήματος</div>
-            <h2 class="section-title">Αρχιτεκτονική Smart Home</h2>
-            <p class="section-intro">
+</div>
+</div>
+<section class="project-numbers" id="project-numbers" aria-labelledby="project-numbers-title">
+<div class="section-kicker">PROJECT IN NUMBERS</div>
+<h3 id="project-numbers-title">Το έργο με αριθμούς</h3>
+<p class="muted">Η έκταση της υλοποίησης, όπως τεκμηριώνεται στη διπλωματική εργασία.</p>
+<div class="numbers-grid">
+<article class="number-card"><span class="mini-icon" data-icon="activity" aria-hidden="true"></span><strong class="number-value">14</strong><h4>Σενάρια</h4><p>8 κατοικίας · 5 εξωτερικού χώρου · 1 ενέργειας</p></article>
+<article class="number-card"><span class="mini-icon" data-icon="cpu" aria-hidden="true"></span><strong class="number-value">9</strong><h4>Πλακέτες ανάπτυξης &amp; υπολογιστής</h4><p>7 μικροελεγκτές + ESP32-CAM + Raspberry Pi 4</p></article>
+<article class="number-card"><span class="mini-icon" data-icon="layers" aria-hidden="true"></span><strong class="number-value">4</strong><h4>Dashboards</h4><p>2 Home Assistant · 2 Grafana</p></article>
+<article class="number-card"><span class="mini-icon" data-icon="radio" aria-hidden="true"></span><strong class="number-value">2</strong><h4>Συστήματα κάμερας</h4><p>HuskyLens · ESP32-CAM</p></article>
+<article class="number-card interactive-card"><span class="mini-icon" data-icon="chart" aria-hidden="true"></span><strong class="number-value">272</strong><h4>Σελίδες PDF</h4><p>Πλήρης ακαδημαϊκή τεκμηρίωση</p><span class="card-action-hint">Άνοιγμα στον ΑΜΗΤΟΣ ↗</span><a class="card-cover-action" href="https://amitos.library.uop.gr/items/7a353499-48c2-4bba-a50e-e9968f145fd7" target="_blank" rel="noopener noreferrer" aria-label="Άνοιγμα διπλωματικής εργασίας στο αποθετήριο ΑΜΗΤΟΣ"></a></article>
+<article class="number-card"><span class="mini-icon" data-icon="house" aria-hidden="true"></span><strong class="number-value">1</strong><h4>Φυσικό πρωτότυπο</h4><p>Ολοκληρωμένη εργαστηριακή μακέτα</p></article>
+</div>
+</section>
+</div>
+</section><section class="section" data-chapter="02" id="architecture">
+<div class="container">
+<div class="architecture-layout">
+<div class="section-heading">
+<div class="section-kicker">02 / Σχεδιασμός συστήματος</div>
+<h2 class="section-title">Αρχιτεκτονική Smart Home</h2>
+<p class="section-intro">
               Η αρχιτεκτονική του συστήματος ακολουθεί μια πολυεπίπεδη προσέγγιση: επίπεδο συσκευών
-              με Arduino/ESP32 και πληθώρα αισθητήρων, ενδιάμεσο επίπεδο επικοινωνίας (Wi‑Fi, LoRaWAN,
+              με Arduino/ESP32 και πληθώρα αισθητήρων, ενδιάμεσο επίπεδο επικοινωνίας (Wi‑Fi, MQTT, LoRa,
               σειριακά πρωτόκολλα SPI/I2C/UART) και επίπεδο υπηρεσιών όπου υλοποιούνται ο αυτοματισμός,
               η αποθήκευση και η οπτικοποίηση μέσω Home Assistant, Mosquitto MQTT, InfluxDB και Grafana.
             </p>
-          </div>
-
-          <div class="architecture-visual" aria-hidden="true">
-            <img src="architecture.PNG"
-                 alt="Διάγραμμα αρχιτεκτονικής συστήματος Smart Home με επίπεδα συσκευών, επικοινωνίας και υπηρεσιών">
-          </div>
-        </div>
-
-        <!-- Από κάτω συνεχίζουν κανονικά οι δύο στήλες -->
-        <div class="two-column">
-          <div>
-            <h3>Επίπεδο συσκευών &amp; πλατφορμών</h3>
-            <p>
-              Στο κατώτερο επίπεδο βρίσκεται η φυσική υποδομή της κατοικίας, όπως αναλύεται στα
-              κεφάλαια 4 και 5 της διπλωματικής. Χρησιμοποιούνται πολλαπλές πλατφόρμες ανάπτυξης
-              (Arduino Mega 2560, Arduino UNO R4 WiFi, Arduino MKR Zero, ESP32 S3/C3, ESP8266 NodeMCU
-              και Raspberry Pi 4 Model B), σε συνδυασμό με εξειδικευμένα modules όπως ESP32‑CAM,
-              LoRa Ra‑02 και τον αισθητήρα μηχανικής όρασης HUSKYLENS.
-            </p>
-            <ul>
-              <li>Διασύνδεση με πλούσιο σύνολο αισθητήρων (θερμοκρασίας/υγρασίας, στάθμης νερού,
-                  κίνησης PIR, φωτός, βροχής, υγρασίας εδάφους, ποιότητας αέρα, φλόγας κ.ά.).</li>
-              <li>Χρήση ενεργοποιητών όπως ρελέ, σερβοκινητήρες, βηματικούς κινητήρες και βομβητές
-                  για τον έλεγχο φορτίων, πορτών, παραθύρων, γκαραζόπορτας και αντλιών.</li>
-              <li>Ενσύρματη/σειριακή επικοινωνία σε επίπεδο υλικού μέσω SPI, I2C και UART μεταξύ
-                  πλακετών και περιφερειακών.</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3>Επικοινωνία &amp; επίπεδο υπηρεσιών</h3>
-            <p>
-              Στο επόμενο επίπεδο, τα δεδομένα από όλους τους κόμβους συγκεντρώνονται σε μια ενιαία
-              υποδομή επικοινωνίας. Η ασύρματη διασύνδεση βασίζεται σε Wi‑Fi για τις περισσότερες
-              ενότητες του σπιτιού και σε LoRaWAN για σενάρια που απαιτούν μεγαλύτερη εμβέλεια
-              (π.χ. απομακρυσμένοι αισθητήρες κήπου), ενώ η ανταλλαγή μηνυμάτων γίνεται μέσω MQTT.
-            </p>
-            <ul>
-              <li>Χρήση broker Mosquitto για τη δρομολόγηση μηνυμάτων MQTT μεταξύ IoT κόμβων και
-                  του Home Assistant.</li>
-              <li>Μοντέλο publish/subscribe και οργάνωση θεμάτων (topics) σύμφωνα με τη δομή
-                  των σεναρίων και των χώρων της κατοικίας.</li>
-              <li>Αποθήκευση χρονοσειρών μετρήσεων στην InfluxDB και οπτικοποίηση σε dashboards
-                  Home Assistant και Grafana, όπως αναλύεται αναλυτικά στο κεφάλαιο 7.</li>
-            </ul>
-
-            <div class="tag-row">
-              <span class="tag">Device Layer – Πλατφόρμες &amp; Αισθητήρες</span>
-              <span class="tag">Communication Layer – Wi‑Fi / LoRaWAN / MQTT</span>
-              <span class="tag">Services Layer – Home Assistant / InfluxDB / Grafana</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Τεχνολογίες -->
-    <section id="technologies">
-      <div class="container">
-
-        <!-- Πάνω block: περιγραφή + εικόνα τεχνολογιών -->
-        <div class="technologies-layout">
-          <div class="section-heading">
-            <div class="section-kicker">Τεχνολογική στοίβα</div>
-            <h2 class="section-title">Χρησιμοποιούμενες τεχνολογίες &amp; πρότυπα</h2>
-            <p class="section-intro">
+</div>
+<div class="architecture-visual 3d-float">
+<button aria-label="Μεγέθυνση διαγράμματος" class="diagram-open" type="button"><img alt="Διάγραμμα αρχιτεκτονικής συστήματος Smart Home" decoding="async" loading="lazy" src="assets/architecture.png"/><span class="diagram-label"><span data-icon="maximize"></span> Μεγέθυνση διαγράμματος</span></button>
+</div>
+</div><div class="explorer"><div class="eyebrow">DEVICE / COMMUNICATION / SERVICES</div><h3>Τα τρία επίπεδα της αρχιτεκτονικής</h3><p class="muted">Επιλέξτε ένα επίπεδο του συστήματος.</p><div aria-label="Επίπεδα συστήματος" class="flow" role="group"><button aria-pressed="true" class="flow-node active" data-node="devices"><span data-icon="cpu"></span><strong>01 · Συσκευές</strong><small>Arduino / ESP32</small></button><span aria-hidden="true" class="flow-arrow">→</span><button aria-pressed="false" class="flow-node" data-node="network"><span data-icon="radio"></span><strong>02 · Επικοινωνία</strong><small>Wi-Fi / LoRa / MQTT</small></button><span aria-hidden="true" class="flow-arrow">→</span><button aria-pressed="false" class="flow-node" data-node="services"><span data-icon="layers"></span><strong>03 · Υπηρεσίες</strong><small>Home Assistant / InfluxDB / Grafana</small></button></div><div aria-live="polite" class="flow-detail"><strong id="flow-title">Επίπεδο συσκευών &amp; πλατφορμών</strong><p id="flow-text">Στο κατώτερο επίπεδο βρίσκεται η φυσική υποδομή της κατοικίας, με Arduino/ESP32 και πληθώρα αισθητήρων.</p></div></div>
+<div class="two-column">
+<div class="detail-card">
+<h3>Επίπεδο συσκευών &amp; πλατφορμών</h3>
+<p>Στο κατώτερο επίπεδο βρίσκεται η φυσική υποδομή της κατοικίας, όπως αναλύεται στα κεφάλαια 4 και 5. Χρησιμοποιούνται πολλαπλές πλατφόρμες ανάπτυξης (Arduino Mega 2560, Arduino UNO R4 WiFi, Arduino MKR Zero, ESP32 S3/C3, ESP8266 NodeMCU και Raspberry Pi 4 Model B).</p>
+<ul>
+<li>Διασύνδεση με πλούσιο σύνολο αισθητήρων (θερμοκρασίας/υγρασίας, στάθμης νερού, κίνησης PIR, φωτός, βροχής, υγρασίας εδάφους, ποιότητας αέρα, φλόγας κ.ά.).</li>
+<li><strong>Χρήση ενεργοποιητών</strong> όπως ρελέ, σερβοκινητήρες, βηματικούς κινητήρες και βομβητές για τον έλεγχο φορτίων, πορτών, παραθύρων, γκαραζόπορτας και αντλιών.</li>
+<li><strong>Ενσύρματη/σειριακή επικοινωνία σε επίπεδο υλικού</strong> μέσω SPI, I2C και UART.</li>
+</ul>
+</div>
+<div class="detail-card">
+<h3>Επικοινωνία &amp; επίπεδο υπηρεσιών</h3>
+<p>Οι δικτυωμένοι κόμβοι ανταλλάσσουν δεδομένα μέσω Wi‑Fi και MQTT με τον Mosquitto broker στο Raspberry Pi 4. Ορισμένοι αυτοματισμοί λειτουργούν τοπικά, ενώ το σενάριο βροχής χρησιμοποιεί ανεξάρτητη μονόδρομη ζεύξη LoRa μεταξύ Arduino UNO R4 και ESP8266.</p>
+<ul>
+<li><strong>Χρήση broker Mosquitto</strong> για τη δρομολόγηση μηνυμάτων MQTT μεταξύ IoT κόμβων και του Home Assistant.</li>
+<li><strong>Μοντέλο publish/subscribe</strong> και οργάνωση θεμάτων (topics) σύμφωνα με τη δομή των σεναρίων.</li>
+<li><strong>Αποθήκευση χρονοσειρών μετρήσεων στην InfluxDB</strong> και οπτικοποίηση σε Grafana, όπως αναλύεται στο κεφάλαιο 7.</li>
+</ul>
+<div class="tag-row">
+<span class="tag">Device Layer – Πλατφόρμες &amp; Αισθητήρες</span>
+<span class="tag">Communication Layer – Wi‑Fi / LoRa / MQTT</span>
+<span class="tag">Services Layer – Home Assistant / InfluxDB / Grafana</span>
+</div>
+</div>
+</div>
+</div>
+</section><section class="section" data-chapter="03" id="technologies">
+<div class="container">
+<div class="technologies-layout">
+<div class="section-heading">
+<div class="section-kicker">03 / Τεχνολογική στοίβα</div>
+<h2 class="section-title">Χρησιμοποιούμενες τεχνολογίες &amp; πρότυπα</h2>
+<p class="section-intro">
               Η υλοποίηση βασίζεται σε σύγχρονες τεχνολογίες Διαδικτύου και εργαλεία ανάπτυξης που
-              παρουσιάζονται αναλυτικά στα κεφάλαια 2 και 3. Συνδυάζονται πρωτόκολλα JSON/HTTP, ασύρματα
-              πρότυπα Wi‑Fi και LoRaWAN, το πρωτόκολλο MQTT, καθώς και λογισμικό όπως Home Assistant OS,
-              Mosquitto, InfluxDB, Grafana, Arduino IDE, Fritzing και Sweet Home 3D.
+              παρουσιάζονται αναλυτικά στα κεφάλαια 2 και 3. Μελετώνται JSON/YAML, HTTP, Wi‑Fi, LoRaWAN και MQTT. Στην υλοποίηση χρησιμοποιείται απευθείας LoRa (όχι δίκτυο LoRaWAN), καθώς και Home Assistant OS, Mosquitto, InfluxDB, Grafana, Arduino IDE,
+              Fritzing και Sweet Home 3D.
             </p>
-          </div>
-
-          <div class="technologies-visual" aria-hidden="true">
-            <img src="technologis.png"
-                 alt="Γραφική απεικόνιση των τεχνολογιών που χρησιμοποιούνται στο σύστημα Smart Home">
-          </div>
-        </div>
-
-        <!-- Κάτω μέρος: δύο ενότητες κειμένου -->
-        <div class="two-column">
-          <div class="card">
-            <h3>Τεχνολογίες Διαδικτύου &amp; επικοινωνίας</h3>
-            <ul>
-              <li>JSON και YAML ως μορφές αναπαράστασης και παραμετροποίησης δεδομένων
-                  (configuration files, ανταλλαγή μηνυμάτων).</li>
-              <li>HTTP/REST για πρόσβαση σε web υπηρεσίες και APIs του οικοσυστήματος smart home.</li>
-              <li>Wi‑Fi (IEEE 802.11) για τη σύνδεση των περισσότερων IoT κόμβων με το τοπικό δίκτυο.</li>
-              <li>LoRaWAN για ασύρματη επικοινωνία χαμηλής κατανάλωσης και μεγάλης εμβέλειας
-                  με απομακρυσμένους αισθητήρες.</li>
-              <li>MQTT ως ελαφρύ πρωτόκολλο μηνυμάτων publish/subscribe για τη διασύνδεση
-                  συσκευών, broker και Home Assistant.</li>
-              <li>Σειριακά πρωτόκολλα SPI, I2C και UART για την επικοινωνία μεταξύ πλακετών
-                  και modules σε επίπεδο υλικού.</li>
-            </ul>
-          </div>
-
-          <div class="card">
-            <h3>Λογισμικό &amp; εργαλεία ανάπτυξης</h3>
-            <ul>
-              <li>Home Assistant OS ως κεντρική πλατφόρμα αυτοματισμού, εποπτείας
-                  και υλοποίησης dashboards.</li>
-              <li>Mosquitto MQTT broker για τη διαχείριση των topics και τη δρομολόγηση
-                  μηνυμάτων μεταξύ όλων των κόμβων.</li>
-              <li>InfluxDB για αποθήκευση χρονοσειρών μετρήσεων (θερμοκρασίες, υγρασία,
-                  κατανάλωση ενέργειας κ.λπ.).</li>
-              <li>Grafana για προχωρημένη οπτικοποίηση και ανάλυση των δεδομένων της
-                  InfluxDB μέσω δυναμικών γραφημάτων.</li>
-              <li>Arduino IDE για ανάπτυξη, μεταγλώττιση και φόρτωση κώδικα στις πλατφόρμες
-                  Arduino και ESP.</li>
-              <li>Fritzing για σχεδίαση διαγραμμάτων συνδεσμολογίας και κατασκευή της
-                  μακέτας υλοποίησης.</li>
-              <li>Sweet Home 3D για τρισδιάστατη αποτύπωση της κάτοψης της κατοικίας
-                  και οπτικοποίηση της θέσης των σεναρίων.</li>
-            </ul>
-            <div class="note-box">
+</div>
+<div class="technologies-visual 3d-float">
+<img alt="Γραφική απεικόνιση τεχνολογιών Smart Home" decoding="async" loading="lazy" src="assets/technologis.png"/><p class="visual-context"></p>
+</div>
+</div>
+<div class="two-column">
+<div class="detail-card card">
+<h3>Τεχνολογίες Διαδικτύου &amp; επικοινωνίας</h3>
+<ul>
+<li><strong>JSON και YAML</strong> ως μορφές αναπαράστασης και παραμετροποίησης δεδομένων.</li>
+<li><strong>HTTP</strong> ως τεχνολογία διαδικτύου που εξετάζεται στη θεωρητική τεκμηρίωση.</li>
+<li><strong>Wi‑Fi (IEEE 802.11)</strong> για τη σύνδεση των περισσότερων IoT κόμβων με το τοπικό δίκτυο.</li>
+<li><strong>LoRa</strong> στα 433 MHz για απευθείας μονόδρομη επικοινωνία στο σενάριο βροχής. Το LoRaWAN εξετάζεται θεωρητικά, χωρίς να έχει υλοποιηθεί αντίστοιχο δίκτυο.</li>
+<li><strong>MQTT</strong> ως ελαφρύ πρωτόκολλο μηνυμάτων publish/subscribe.</li>
+<li><strong>Σειριακά πρωτόκολλα SPI, I2C και UART</strong> για επικοινωνία σε επίπεδο υλικού.</li>
+</ul>
+</div>
+<div class="detail-card card">
+<h3>Λογισμικό &amp; εργαλεία ανάπτυξης</h3>
+<ul>
+<li><strong>Home Assistant OS</strong> ως κεντρική πλατφόρμα αυτοματισμού και εποπτείας.</li>
+<li><strong>Mosquitto MQTT broker</strong> για διαχείριση topics και δρομολόγηση μηνυμάτων.</li>
+<li><strong>InfluxDB</strong> για αποθήκευση χρονοσειρών μετρήσεων.</li>
+<li><strong>Grafana</strong> για προχωρημένη οπτικοποίηση και ανάλυση δεδομένων.</li>
+<li><strong>Arduino IDE</strong> για ανάπτυξη, μεταγλώττιση και φόρτωση κώδικα.</li>
+<li><strong>Fritzing</strong> για σχεδίαση διαγραμμάτων συνδεσμολογίας.</li>
+<li><strong>Sweet Home 3D</strong> για τρισδιάστατη αποτύπωση της κάτοψης της κατοικίας.</li>
+</ul>
+<div class="note-box">
               Στην πλήρη εργασία, τα παραπάνω εργαλεία τεκμηριώνονται αναλυτικά με screenshots,
-              αποσπάσματα κώδικα και παραδείγματα ροής δεδομένων, σύμφωνα με τα κεφάλαια 3 και 7.
+              αποσπάσματα κώδικα και παραδείγματα ροής δεδομένων (κεφ. 3 και 7).
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Σενάρια χρήσης -->
-    <section id="scenarios">
-      <div class="container">
-
-        <!-- Πάνω block: περιγραφή + εικόνα σεναρίων -->
-        <div class="scenarios-layout">
-          <div class="section-heading">
-            <div class="section-kicker">Εφαρμογές στην πράξη</div>
-            <h2 class="section-title">Ενδεικτικά σενάρια Smart Home</h2>
-            <p class="section-intro">
+</div>
+</div>
+</div>
+</section><section class="section" data-chapter="04" id="scenarios">
+<div class="container">
+<div class="scenarios-layout">
+<div class="section-heading">
+<div class="section-kicker">04 / Εφαρμογές στην πράξη</div>
+<h2 class="section-title">Ενδεικτικά σενάρια Smart Home</h2>
+<p class="section-intro">
               Τα σενάρια αυτοματοποίησης που υλοποιούνται στο κεφάλαιο 6 καλύπτουν τόσο
-              τους εσωτερικούς χώρους της κατοικίας όσο και τον κήπο, προσφέροντας
-              άνεση, ασφάλεια, εξοικονόμηση ενέργειας και πλούσια πληροφόρηση στον χρήστη.
+              τους εσωτερικούς χώρους της κατοικίας όσο και τον κήπο, με στόχο την
+              άνεση, την ασφάλεια, την ενεργειακή διαχείριση και την ενημέρωση του χρήστη.
             </p>
-          </div>
+</div>
 
-          <div class="scenarios-visual" aria-hidden="true">
-            <img src="home_automations.png"
-                 alt="Εικονογράφηση σεναρίων αυτοματοποίησης σε έξυπνο σπίτι">
-          </div>
+</div>
+
+<div class="scenario-tools"><div aria-label="Φίλτρο σεναρίων" class="filter-group" role="group"><button aria-pressed="true" class="filter active" data-filter="all">Όλα</button><button aria-pressed="false" class="filter" data-filter="home">Κατοικία</button><button aria-pressed="false" class="filter" data-filter="garden">Κήπος</button></div><span aria-live="polite" id="scenario-count">9 ομάδες · 14 σενάρια</span></div><figure class="scenario-spotlight" data-view="all" id="scenario-spotlight">
+<div class="spotlight-bar"><span class="eyebrow"><i class="status-dot"></i> ΟΠΤΙΚΗ ΑΠΕΙΚΟΝΙΣΗ</span><span id="spotlight-mode" aria-live="polite">Όλοι οι χώροι</span></div>
+<div class="spotlight-art"><svg viewBox="0 0 1727 889" role="img" aria-labelledby="spotlight-title spotlight-desc" xmlns="http://www.w3.org/2000/svg"><title id="spotlight-title">Εικονογράφηση έξυπνης κατοικίας και κήπου</title><desc id="spotlight-desc">Τα φίλτρα φωτίζουν τους αντίστοιχους χώρους της αρχικής εικόνας.</desc><defs><filter id="spot-feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter><mask id="spot-home" maskUnits="userSpaceOnUse" x="0" y="0" width="1727" height="889"><rect width="1727" height="889" fill="white"/><g fill="black" filter="url(#spot-feather)"><path d="M164 587 Q177 552 202 549 Q240 538 267 572 L284 595 Q310 618 307 644 Q299 672 277 678 L281 757 Q307 775 329 804 L331 832 L158 832 Q145 813 164 791 L202 756 L202 676 Q177 665 164 645 Q151 616 164 587Z"/><path d="M1430 585 Q1442 552 1479 550 Q1518 548 1540 584 L1550 620 Q1575 644 1571 670 Q1559 692 1536 700 L1541 761 Q1576 777 1613 813 L1611 832 L1395 832 Q1400 792 1435 773 L1473 755 L1474 695 Q1424 684 1418 653 Q1412 615 1430 585Z"/><path d="M112 843H1622V888H112Z"/><path d="M312 691H331V728H312Z"/><path d="M1088 689H1102V729H1088Z"/><path d="M460 795H480V833H460Z"/><path d="M1517 791H1540V832H1517Z"/></g></mask><mask id="spot-garden" maskUnits="userSpaceOnUse" x="0" y="0" width="1727" height="889"><g fill="white" filter="url(#spot-feather)"><path d="M164 587 Q177 552 202 549 Q240 538 267 572 L284 595 Q310 618 307 644 Q299 672 277 678 L281 757 Q307 775 329 804 L331 832 L158 832 Q145 813 164 791 L202 756 L202 676 Q177 665 164 645 Q151 616 164 587Z"/><path d="M1430 585 Q1442 552 1479 550 Q1518 548 1540 584 L1550 620 Q1575 644 1571 670 Q1559 692 1536 700 L1541 761 Q1576 777 1613 813 L1611 832 L1395 832 Q1400 792 1435 773 L1473 755 L1474 695 Q1424 684 1418 653 Q1412 615 1430 585Z"/><path d="M112 843H1622V888H112Z"/><path d="M312 691H331V728H312Z"/><path d="M1088 689H1102V729H1088Z"/><path d="M460 795H480V833H460Z"/><path d="M1517 791H1540V832H1517Z"/></g></mask></defs>
+<image class="spot-base" href="assets/home_automations.png" width="1727" height="889"/><g class="spot-layer spot-home" mask="url(#spot-home)"><image href="assets/home_automations.png" width="1727" height="889"/></g><g class="spot-layer spot-garden" mask="url(#spot-garden)"><image href="assets/home_automations.png" width="1727" height="889"/></g></svg></div>
+<figcaption id="spotlight-caption">Επιλέξτε Κατοικία ή Κήπος για να τονίσετε τους αντίστοιχους χώρους.</figcaption></figure><div class="scenario-grid"><div class="scenario-card" data-category="home"><div class="scenario-top"><span class="mini-icon" data-icon="lightbulb"></span><span>ΚΑΤΟΙΚΙΑ / 01</span></div>
+<h3>Έλεγχος φωτισμού<br/><span class="chapter-tag">(Κεφ. 6.2.1)</span></h3>
+<p class="muted">Τοπικός χειρισμός φωτισμού με πλήκτρα και απομακρυσμένος έλεγχος μέσω Home Assistant, με ενημέρωση κατάστασης μέσω MQTT.</p>
+</div><div class="scenario-card" data-category="home"><div class="scenario-top"><span class="mini-icon" data-icon="thermometer"></span><span>ΚΑΤΟΙΚΙΑ / 02</span></div>
+<h3>Κλιματισμός, θερμοκρασία &amp; υγρασία<br/><span class="chapter-tag">(Κεφ. 6.2.2)</span></h3>
+<p class="muted">Παρακολούθηση θερμοκρασίας και υγρασίας με DHT11 και αυτόματος ή χειροκίνητος έλεγχος κλιματισμού (19–26°C στην αυτόματη λειτουργία).</p>
+</div><div class="scenario-card" data-category="home"><div class="scenario-top"><span class="mini-icon" data-icon="shield"></span><span>ΚΑΤΟΙΚΙΑ / 03</span></div>
+<h3>Ποιότητα αέρα &amp; πυρκαγιά<br/><span class="chapter-tag">(Κεφ. 6.2.3)</span></h3>
+<p class="muted">Ανίχνευση αερίων, ποιότητας αέρα και φλόγας, με εξαερισμό ή ηχητική ειδοποίηση σύμφωνα με τη λογική του πρωτοτύπου.</p>
+</div><div class="scenario-card" data-category="home"><div class="scenario-top"><span class="mini-icon" data-icon="lock"></span><span>ΚΑΤΟΙΚΙΑ / 04</span></div>
+<h3>Πόρτα εισόδου, παράθυρο &amp; γκαραζόπορτα<br/><span class="chapter-tag">(Κεφ. 6.2.4–6.2.6)</span></h3>
+<p class="muted">Είσοδος με RFID ή αναγνώριση προσώπου και χειρισμό μέσω Home Assistant, παράθυρο με φωνητικές εντολές, γκαραζόπορτα με πλήκτρο ή τηλεχειριστήριο IR.</p>
+</div><div class="scenario-card" data-category="home"><div class="scenario-top"><span class="mini-icon" data-icon="bell"></span><span>ΚΑΤΟΙΚΙΑ / 05</span></div>
+<h3>Αντλία ανελκυστήρα &amp; συναγερμός<br/><span class="chapter-tag">(Κεφ. 6.2.7–6.2.8)</span></h3>
+<p class="muted">Αυτόματη ενεργοποίηση αντλίας βάσει στάθμης νερού και τοπικός συναγερμός με πληκτρολόγιο, PIR και πέντε καταστάσεις λειτουργίας.</p>
+</div><div class="scenario-card" data-category="garden"><div class="scenario-top"><span class="mini-icon" data-icon="sun"></span><span>ΚΗΠΟΣ / 06</span></div>
+<h3>Εξωτερικός φωτισμός<br/><span class="chapter-tag">(Κεφ. 6.3.1)</span></h3>
+<p class="muted">Αυτόματος έλεγχος βάσει ορίου φωτεινότητας με αισθητήρα LDR και εποπτεία κατάστασης μέσω MQTT.</p>
+</div><div class="scenario-card" data-category="garden"><div class="scenario-top"><span class="mini-icon" data-icon="droplet"></span><span>ΚΗΠΟΣ / 07</span></div>
+<h3>Αυτόματο πότισμα &amp; στάθμη δεξαμενής<br/><span class="chapter-tag">(Κεφ. 6.3.2)</span></h3>
+<p class="muted">Πότισμα μόνο με επαρκή στάθμη νερού, χαμηλή υγρασία εδάφους και θερμοκρασία νερού 15–25°C.</p>
+</div><div class="scenario-card" data-category="garden"><div class="scenario-top"><span class="mini-icon" data-icon="cloud-rain"></span><span>ΚΗΠΟΣ / 08</span></div>
+<h3>Καγκελόπορτα &amp; παρακολούθηση βροχής<br/><span class="chapter-tag">(Κεφ. 6.3.3–6.3.4)</span></h3>
+<p class="muted">Καγκελόπορτα με τηλεχειριστήριο IR και βηματικό κινητήρα. Αυτόματο μάζεμα ρούχων όταν ανιχνεύεται βροχή, μέσω LoRa.</p>
+</div><div class="scenario-card" data-category="garden"><div class="scenario-top"><span class="mini-icon" data-icon="activity"></span><span>ΚΗΠΟΣ / 09</span></div>
+<h3>Περιβαλλοντικές συνθήκες &amp; κατανάλωση<br/><span class="chapter-tag">(Κεφ. 6.3.5–6.4)</span></h3>
+<p class="muted">BME688 για εξωτερική θερμοκρασία, υγρασία και πίεση. Ξεχωριστή μέτρηση συνολικής κατανάλωσης κατοικίας και εξωτερικού χώρου σε kWh.</p>
+</div></div>
+<div class="note-box">
+          Η εργασία περιλαμβάνει 14 σενάρια (8 κατοικίας, 5 εξωτερικού χώρου και 1 συνολικής κατανάλωσης), τα οποία παρουσιάζονται εδώ σε 9 ομάδες. Επιλεγμένα σενάρια συνδέονται με MQTT και Home Assistant· άλλα εκτελούνται τοπικά ή μέσω LoRa.
         </div>
-
-        <!-- Κάτω μέρος: δύο ενότητες κειμένου με σενάρια -->
-        <div class="two-column">
-          <div>
-            <h3>Σενάρια αυτοματοποίησης κατοικίας</h3>
-            <ul>
-              <li><strong>Έλεγχος φωτισμού (Κεφ. 6.2.1)</strong> – αυτόματο άναμμα/σβήσιμο φωτισμού
-                  ανάλογα με την παρουσία, το φυσικό φως και την ώρα της ημέρας.</li>
-              <li><strong>Κλιματισμός, θερμοκρασία και υγρασία (Κεφ. 6.2.2)</strong> –
-                  έλεγχος κλιματιστικών και θερμαντικών σωμάτων βάσει μετρήσεων DHT11/BME688
-                  και επιθυμητών setpoints.</li>
-              <li><strong>Ποιότητα αέρα &amp; πυρκαγιά (Κεφ. 6.2.3)</strong> – χρήση αισθητήρων αερίων
-                  (MQ2), ποιότητας αέρα και φλόγας για ανίχνευση επικίνδυνων καταστάσεων
-                  και ενεργοποίηση συναγερμού.</li>
-              <li><strong>Πόρτα εισόδου, παράθυρο, γκαραζόπορτα (Κεφ. 6.2.4–6.2.6)</strong> –
-                  έλεγχος πρόσβασης με RFID, πληκτρολόγιο και σερβοκινητήρες, καθώς και
-                  απομακρυσμένο άνοιγμα/κλείσιμο μέσω Home Assistant.</li>
-              <li><strong>Αντλία ανελκυστήρα &amp; σύστημα συναγερμού (Κεφ. 6.2.7–6.2.8)</strong> –
-                  αυτόματη ενεργοποίηση αντλίας σε περίπτωση πλημμύρας και ολοκληρωμένο
-                  σενάριο συναγερμού με βομβητή, ειδοποιήσεις και ενδείξεις κατάστασης.</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3>Σενάρια κήπου &amp; μετρήσεων</h3>
-            <ul>
-              <li><strong>Εξωτερικός φωτισμός (Κεφ. 6.3.1)</strong> – αυτόματος έλεγχος φωτισμού
-                  αυλής/κήπου βάσει LDR, ώρας και παρουσίας.</li>
-              <li><strong>Αυτόματο πότισμα &amp; στάθμη δεξαμενής (Κεφ. 6.3.2)</strong> –
-                  συνδυασμός αισθητήρα υγρασίας εδάφους και αισθητήρα στάθμης νερού για
-                  ενεργοποίηση ηλεκτροβαλβίδων ποτίσματος.</li>
-              <li><strong>Καγκελόπορτα &amp; παρακολούθηση βροχής (Κεφ. 6.3.3–6.3.4)</strong> –
-                  απομακρυσμένος έλεγχος καγκελόπορτας και σενάριο αυτόματου μαζέματος
-                  ρούχων με βάση τον αισθητήρα βροχής.</li>
-              <li><strong>Περιβαλλοντικές συνθήκες &amp; συνολική κατανάλωση (Κεφ. 6.3.5–6.4)</strong> –
-                  καταγραφή θερμοκρασίας, υγρασίας και μεταβλητών ποιότητας αέρα, καθώς
-                  και μέτρηση συνολικής κατανάλωσης ηλεκτρικής ενέργειας μέσω κατάλληλων
-                  αισθητήρων ρεύματος.</li>
-            </ul>
-
-            <div class="note-box">
-              Κάθε ένα από τα παραπάνω σενάρια χαρτογραφείται σε συγκεκριμένα topics MQTT,
-              οντότητες του Home Assistant και γραφήματα InfluxDB/Grafana, προσφέροντας
-              πλήρη ιχνηλασιμότητα από τον αισθητήρα έως το τελικό dashboard.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Αποτελέσματα -->
-    <section id="results">
-      <div class="container">
-        <div class="section-heading">
-          <div class="section-kicker">Αξιολόγηση</div>
-          <h2 class="section-title">Αποτελέσματα &amp; συμπεράσματα</h2>
-          <p class="section-intro">
-            Στο πλαίσιο της αξιολόγησης (κεφάλαια 7 και 8), εξετάζονται η ορθότητα λειτουργίας των
-            σεναρίων, η αξιοπιστία της επικοινωνίας μέσω MQTT, η απόκριση του συστήματος, καθώς
-            και η επίδραση των αυτοματισμών στην κατανάλωση ενέργειας και στην εμπειρία του χρήστη.
-            Τα αποτελέσματα παρουσιάζονται μέσω dashboards του Home Assistant και του Grafana,
-            αξιοποιώντας τα δεδομένα που αποθηκεύονται στην InfluxDB.
+<div class="floor-demo photo-demo" id="floor-demo">
+<div class="floor-heading"><div><div class="section-kicker">ΔΙΑΔΡΑΣΤΙΚΗ ΚΑΤΟΨΗ</div><h3>Δοκιμάστε τους αυτοματισμούς</h3><p class="muted">Επιλέξτε έναν χώρο στην ενιαία κάτοψη και ελέγξτε τον φωτισμό ή τα παράθυρά του.</p></div><span class="demo-badge">ΕΝΔΕΙΚΤΙΚΗ ΠΡΟΣΟΜΟΙΩΣΗ</span></div>
+<div class="floor-layout photo-layout"><div class="floor-map photo-map"><div class="floor-map-top"><span>ΚΑΤΟΨΗ / ΕΝΔΕΙΚΤΙΚΗ</span><span>Επιλέξτε χώρο ↓</span></div><div class="photo-stage" role="group" aria-label="Διαδραστική κάτοψη κατοικίας"><img src="assets/real-floor-plan.png" alt="Ενιαία κάτοψη με σαλόνι, κουζίνα, δύο υπνοδωμάτια, δύο μπάνια και κήπο" loading="lazy" width="1008" height="1504"><svg class="photo-overlay" viewBox="0 0 1008 1504" aria-hidden="true"><defs><filter id="warm-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><path class="photo-zone" data-zone="living" d="M96 610H425V1148H96Z"/><path class="photo-zone" data-zone="kitchen" d="M96 350H425V610H96Z"/><path class="photo-zone" data-zone="bedroom1" d="M454 225H815V566H454Z"/><path class="photo-zone" data-zone="bedroom2" d="M454 850H815V1148H454Z"/><path class="photo-zone" data-zone="bath1" d="M559 583H815V693H559Z"/><path class="photo-zone" data-zone="bath2" d="M559 717H815V831H559Z"/><path class="photo-zone" data-zone="garden" d="M0 0H1008V203H0Z M0 203H72V1180H0Z M844 203H1008V1180H844Z M0 1180H1008V1260H0Z"/><g class="photo-window" data-window-room="living" transform="translate(83 722) rotate(90)"><rect class="window-frame" x="0" y="-4" width="90" height="8" rx="3"/><path class="window-sash" d="M0 0H90"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="living" transform="translate(83 948) rotate(90)"><rect class="window-frame" x="0" y="-4" width="116" height="8" rx="3"/><path class="window-sash" d="M0 0H116"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="living" transform="translate(143 1162)"><rect class="window-frame" x="0" y="-4" width="120" height="8" rx="3"/><path class="window-sash" d="M0 0H120"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="kitchen" transform="translate(83 409) rotate(90)"><rect class="window-frame" x="0" y="-4" width="120" height="8" rx="3"/><path class="window-sash" d="M0 0H120"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="bedroom1" transform="translate(827 350) rotate(90)"><rect class="window-frame" x="0" y="-4" width="120" height="8" rx="3"/><path class="window-sash" d="M0 0H120"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="bedroom1" transform="translate(568 228)"><rect class="window-frame" x="0" y="-4" width="133" height="8" rx="3"/><path class="window-sash" d="M0 0H133"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="bedroom2" transform="translate(568 1162)"><rect class="window-frame" x="0" y="-4" width="131" height="8" rx="3"/><path class="window-sash" d="M0 0H131"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="bath1" transform="translate(828 615) rotate(90)"><rect class="window-frame" x="0" y="-4" width="44" height="8" rx="3"/><path class="window-sash" d="M0 0H44"/><circle cx="0" cy="0" r="4"/></g><g class="photo-window" data-window-room="bath2" transform="translate(828 748) rotate(90)"><rect class="window-frame" x="0" y="-4" width="44" height="8" rx="3"/><path class="window-sash" d="M0 0H44"/><circle cx="0" cy="0" r="4"/></g><g class="photo-water" fill="none" stroke="#75e6ff" stroke-width="5" stroke-linecap="round"><path d="M45 1040Q10 970 5 1070 M45 1040Q78 970 68 1070 M920 1030Q872 955 865 1060 M920 1030Q977 955 991 1060"/></g></svg><button type="button" class="photo-pin" data-room="living" aria-pressed="true" aria-label="Επιλογή χώρου: Σαλόνι / τραπεζαρία" style="--x:25.5952%;--y:61.5027%"><span class="pin-dot" aria-hidden="true"></span><span>Σαλόνι</span></button><button type="button" class="photo-pin" data-room="kitchen" aria-pressed="false" aria-label="Επιλογή χώρου: Κουζίνα" style="--x:24.8016%;--y:33.9096%"><span class="pin-dot" aria-hidden="true"></span><span>Κουζίνα</span></button><button type="button" class="photo-pin" data-room="bedroom1" aria-pressed="false" aria-label="Επιλογή χώρου: Υπνοδωμάτιο 1" style="--x:63.5913%;--y:30.5186%"><span class="pin-dot" aria-hidden="true"></span><span>Υ/Δ 1</span></button><button type="button" class="photo-pin" data-room="bedroom2" aria-pressed="false" aria-label="Επιλογή χώρου: Υπνοδωμάτιο 2" style="--x:63.6905%;--y:73.8032%"><span class="pin-dot" aria-hidden="true"></span><span>Υ/Δ 2</span></button><button type="button" class="photo-pin" data-room="bath1" aria-pressed="false" aria-label="Επιλογή χώρου: Μπάνιο 1" style="--x:66.8651%;--y:43.2181%"><span class="pin-dot" aria-hidden="true"></span><span>Μπάνιο 1</span></button><button type="button" class="photo-pin" data-room="bath2" aria-pressed="false" aria-label="Επιλογή χώρου: Μπάνιο 2" style="--x:66.8651%;--y:51.7952%"><span class="pin-dot" aria-hidden="true"></span><span>Μπάνιο 2</span></button><button type="button" class="photo-pin" data-room="garden" aria-pressed="false" aria-label="Επιλογή χώρου: Κήπος" style="--x:50.0000%;--y:83.4441%"><span class="pin-dot" aria-hidden="true"></span><span>Κήπος</span></button></div><div class="plan-legend"><span><i></i> Φως αναμμένο</span><span><i></i> Επιλεγμένος χώρος</span><span class="window-legend"><i></i> Ανοιχτό παράθυρο</span></div></div>
+<div class="plan-controls photo-controls"><div class="plan-current"><div class="eyebrow">ΕΠΙΛΕΓΜΕΝΟΣ ΧΩΡΟΣ</div><h3 id="plan-selected">Σαλόνι / τραπεζαρία</h3><label class="room-select-label" for="plan-room-select">Επιλογή χώρου</label><select id="plan-room-select"><option value="living">Σαλόνι / τραπεζαρία</option><option value="kitchen">Κουζίνα</option><option value="bedroom1">Υπνοδωμάτιο 1</option><option value="bedroom2">Υπνοδωμάτιο 2</option><option value="bath1">Μπάνιο 1</option><option value="bath2">Μπάνιο 2</option><option value="garden">Κήπος</option></select></div>
+<div class="control-card"><span data-icon="lightbulb"></span><div><strong>Φωτισμός</strong><small id="plan-light-status">Σβηστός</small></div><button aria-checked="false" aria-label="Φωτισμός" class="switch" id="plan-light" role="switch" type="button"><span></span></button></div>
+<div class="control-card" id="plan-window-card"><span class="window-control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg></span><div><strong>Παράθυρα</strong><small id="plan-window-status">Κλειστά</small></div><button aria-checked="false" aria-label="Άνοιγμα παραθύρων επιλεγμένου χώρου" class="switch" id="plan-window" role="switch" type="button"><span></span></button></div>
+<div class="control-card climate" id="plan-climate"><span data-icon="thermometer"></span><div><strong>Στόχος θερμοκρασίας</strong><small>Ενδεικτική ρύθμιση</small></div><output id="plan-temp-output" for="plan-temp">22 °C</output><input aria-label="Στόχος θερμοκρασίας" id="plan-temp" max="30" min="16" type="range" value="22"></div>
+<div class="control-card" id="plan-water-card" hidden><span data-icon="droplet"></span><div><strong>Πότισμα</strong><small id="plan-water-status">Ανενεργό</small></div><button aria-checked="false" aria-label="Πότισμα" class="switch" id="plan-water" role="switch" type="button"><span></span></button></div>
+<div class="plan-overview"><div class="eyebrow">ΚΑΤΑΣΤΑΣΗ ΚΑΤΟΙΚΙΑΣ</div><div><span>Φωτισμένοι χώροι</span><strong id="plan-light-count">0 / 7</strong></div><div><span>Χώροι με ανοιχτά παράθυρα</span><strong id="plan-window-count">0 / 6</strong></div></div><div aria-live="polite" class="plan-feedback" id="plan-feedback">Επιλέξτε έναν χώρο ή αλλάξτε μια ρύθμιση.</div><button class="small-button plan-reset" id="plan-reset" type="button"><span data-icon="rotate"></span> Επαναφορά προσομοίωσης</button></div></div>
+<p class="plan-disclaimer">Η κάτοψη και οι καταστάσεις είναι αποκλειστικά ενδεικτικές. Οι φωτεινές ζώνες και η κίνηση των παραθύρων είναι οπτική προσομοίωση, όχι πραγματική μακέτα ή σύνδεση με συσκευές.</p></div>
+</section><section id="results" class="finale-journey" aria-label="Αξιολόγηση και στοιχεία επικοινωνίας"><div class="finale-stage"><div class="finale-background"><section class="section finale-results" data-chapter="05">
+<div class="container">
+<div class="section-heading">
+<div class="section-kicker">05 / Αξιολόγηση</div>
+<h2 class="section-title">Αποτελέσματα &amp; συμπεράσματα</h2>
+<p class="section-intro">
+            Στα κεφάλαια 7 και 8 τεκμηριώνεται η λειτουργία του πρωτοτύπου, η διασύνδεση των κόμβων, η εποπτεία και η ανάλυση ιστορικών δεδομένων. Η εργασία αναδεικνύει τις δυνατότητες των τεχνολογιών IoT, χωρίς να τεκμηριώνει ποσοτικές εγγυήσεις καθυστέρησης, διαθεσιμότητας ή εξοικονόμησης ενέργειας.
           </p>
-        </div>
+</div>
+<div class="grid-3">
+<div class="kpi">
+<div class="kpi-label">Δικτυακή επικοινωνία</div>
+<div class="kpi-value">MQTT</div>
+<p class="muted">Ανταλλαγή δεδομένων και εντολών μεταξύ των δικτυωμένων κόμβων και του Home Assistant μέσω Mosquitto.</p>
+</div>
+<div class="kpi">
+<div class="kpi-label">Ανεξάρτητη ασύρματη ζεύξη</div>
+<div class="kpi-value">LoRa · 433 MHz</div>
+<p class="muted">Μονόδρομη επικοινωνία για την ανίχνευση βροχής και την προστασία των ρούχων.</p>
+</div>
+<div class="kpi">
+<div class="kpi-label">Εμπειρία Χρήστη</div>
+<div class="kpi-value">Ενιαίο UI</div>
+<p class="muted">Εποπτεία και χειρισμός επιλεγμένων λειτουργιών μέσω Home Assistant, με ιστορική ανάλυση μέσω InfluxDB και Grafana.</p>
+</div>
+</div>
+</div>
+</section><footer><div class="container footer-inner"><div><strong>SMART HOME / THESIS</strong><p>Πανεπιστήμιο Πελοποννήσου · ΗΜΜΥ</p></div><span>Σχεδίαση · Διασύνδεση · Αυτοματισμός</span><a href="#home">Επιστροφή στην αρχή ↑</a></div></footer></div><section class="final-contact" aria-labelledby="final-contact-title" data-chapter="06">
+<div class="container contact-card finale-card">
+<div class="section-heading">
+<div class="section-kicker">06 / Στοιχεία</div>
+<h2 class="section-title" id="final-contact-title">Επικοινωνία &amp; πληροφορίες φοιτητή</h2>
+</div>
+<dl class="contact-section">
+<dt>Ονοματεπώνυμο:</dt>
+<dd>Τριανταφύλλης Χαράλαμπος</dd>
+<dt>Αριθμός Μητρώου:</dt>
+<dd>20213</dd>
+<dt>Τμήμα / Σχολή:</dt>
+<dd>ΠΑΝΕΠΙΣΤΗΜΙΟ ΠΕΛΟΠΟΝΝΗΣΟΥ, ΠΟΛΥΤΕΧΝΙΚΗ ΣΧΟΛΗ, ΤΜΗΜΑ ΗΛΕΚΤΡΟΛΟΓΩΝ ΜΗΧΑΝΙΚΩΝ ΚΑΙ ΜΗΧΑΝΙΚΩΝ ΥΠΟΛΟΓΙΣΤΩΝ</dd>
+<dt>Επιβλέποντες Καθηγητές:</dt>
+<dd>Χαδέλλης Λουκάς, Τοπάλης Ευάγγελος</dd>
+<dt>Email επικοινωνίας:</dt>
+<dd><a href="mailto:xrtrianta3@gmail.com">xrtrianta3@gmail.com</a></dd>
+<dt>Σύνδεσμοι Social Media:</dt>
+<dd> LinkedIn: <a href="https://linkedin.com" rel="noopener noreferrer" target="_blank">https://linkedin.com</a><br/>
+  Facebook: <a href="https://facebook.com" rel="noopener noreferrer" target="_blank">https://facebook.com</a><br/>
+  Instagram: <a href="https://www.instagram.com/xaris_triantafillhs/" rel="noopener noreferrer" target="_blank">instagram.com/xaris_triantafillhs</a>
 
-        <div class="grid-3">
-          <div class="kpi">
-            <div class="kpi-label">Μείωση κατανάλωσης (ενδεικτικά)</div>
-            <div class="kpi-value">__%</div>
-            <p class="muted">
-              Διαφορά kWh πριν/μετά την εφαρμογή σεναρίων smart home.
-            </p>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Αριθμός αυτοματισμών</div>
-            <div class="kpi-value">__</div>
-            <p class="muted">
-              Πλήθος ενεργών σεναρίων (π.χ. φωτισμός, θέρμανση, ασφάλεια, λοιπά).
-            </p>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Ικανοποίηση χρήστη</div>
-            <div class="kpi-value">__/10</div>
-            <p class="muted">
-              Βαθμολογία από ερωτηματολόγιο ή προσωπική αξιολόγηση.
-            </p>
-          </div>
-        </div>
+</dl>
+</div>
 
-        <div class="note-box">
-          <strong>Εδώ μπορείς να αντικαταστήσεις τις τιμές</strong> με πραγματικά δεδομένα από μετρήσεις
-          (π.χ. καταγραφές κατανάλωσης, logs αισθητήρων, χρόνοι απόκρισης), καθώς και να ενσωματώσεις
-          screenshots από τα dashboards σου.
-        </div>
-      </div>
-    </section>
-
-    <!-- Επικοινωνία -->
-    <section id="contact">
-      <div class="container">
-        <div class="section-heading">
-          <div class="section-kicker">Στοιχεία</div>
-          <h2 class="section-title">Επικοινωνία &amp; πληροφορίες φοιτητή</h2>
-        </div>
-
-        <dl class="contact-section">
-          <dt>Ονοματεπώνυμο:</dt>
-          <dd>Τριανταφύλλης Χαράλαμπος</dd>
-
-          <dt>Αριθμός Μητρώου:</dt>
-          <dd>20213</dd>
-
-          <dt>Τμήμα / Σχολή:</dt>
-          <dd>ΠΑΝΕΠΙΣΤΗΜΙΟ ΠΕΛΟΠΟΝΝΗΣΟΥ, ΠΟΛΥΤΕΧΝΙΚΗ ΣΧΟΛΗ, ΤΜΗΜΑ ΗΛΕΚΤΡΟΛΟΓΩΝ ΜΗΧΑΝΙΚΩΝ ΚΑΙ ΜΗΧΑΝΙΚΩΝ ΥΠΟΛΟΓΙΣΤΩΝ</dd>
-
-          <dt>Επιβλέποντες Καθηγητές:</dt>
-          <dd>Χαδέλλης Λουκάς, Τοπάλης Ευάγγελος</dd>
-
-          <dt>Email επικοινωνίας:</dt>
-          <dd>
-            <a href="mailto:xrtrianta3@gmail.com">xrtrianta3@gmail.com</a>
-          </dd>
-
-          <dt>Σύνδεσμοι Social Media:</dt>
-          <dd>
-            LinkedIn:
-            <a href="https://www.linkedin.com/in/xaris-triantafyllhs-552a11385/" target="_blank" rel="noopener noreferrer">
-              linkedin.com/in/xaris-triantafyllhs-552a11385
-            </a>
-          </dd>
-          <dd>
-            Facebook:
-            <a href="https://www.facebook.com/xaris.triantafillhs/" target="_blank" rel="noopener noreferrer">
-              facebook.com/xaris.triantafillhs
-            </a>
-          </dd>
-          <dd>
-            Instagram:
-            <a href="https://www.instagram.com/xaris_triantafillhs/" target="_blank" rel="noopener noreferrer">
-              instagram.com/xaris_triantafillhs
-            </a>
-          </dd>
-        </dl>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      Σελίδα διπλωματικής για το θέμα “Smart Home” – προσαρμογή περιεχομένου ανάλογα με την υλοποίησή σου.
-    </div>
-  </footer>
-
-  <script>
-    // Απλός dark/light theme toggle χωρίς αποθήκευση
-    (function () {
-      const html = document.documentElement;
-      const btn = document.querySelector("[data-theme-toggle]");
-
-      function setIcon(mode) {
-        if (!btn) return;
-        if (mode === "dark") {
-          btn.innerHTML =
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 0 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><span>Dark</span>';
-        } else {
-          btn.innerHTML =
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17.66-7.66-1.41 1.41M7.76 16.24l-1.41 1.41m0-12.72 1.41 1.41m10.49 10.49-1.41-1.41"/></svg><span>Light</span>';
-        }
-      }
-
-      let mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      html.setAttribute("data-theme", mode);
-      setIcon(mode);
-
-      if (btn) {
-        btn.addEventListener("click", () => {
-          mode = mode === "dark" ? "light" : "dark";
-          html.setAttribute("data-theme", mode);
-          setIcon(mode);
-        });
-      }
-    })();
-  </script>
-</body>
-</html>
+</section></div><div class="finale-anchor" aria-hidden="true"><span id="contact"></span></div></section></main><dialog aria-label="Διάγραμμα αρχιτεκτονικής" id="diagram-dialog"><div class="dialog-top"><strong>Αρχιτεκτονική Smart Home</strong><button aria-label="Κλείσιμο" class="icon-button" id="close-dialog">×</button></div><img alt="Πλήρες διάγραμμα αρχιτεκτονικής" loading="lazy" src="assets/architecture.png"/></dialog></body></html>
